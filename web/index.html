@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2×2 Cube</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+    } }
+  </script>
+</head>
+<body>
+  <main id="viewport">
+    <div class="hint">
+      Drag a face to turn it · drag outside the cube to rotate the view · scroll to zoom<br>
+      Keys: <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd>
+      (<kbd>Shift</kbd> = counter-clockwise) · <kbd>Space</kbd> scramble · <kbd>Esc</kbd> reset ·
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo
+    </div>
+  </main>
+
+  <aside id="panel">
+    <header>
+      <h1>2×2 Cube</h1>
+      <span id="status" data-state="solved">Solved</span>
+    </header>
+
+    <section>
+      <div class="row">
+        <button id="scramble" class="primary">Scramble</button>
+        <button id="reset">Reset</button>
+        <button id="undo" title="Ctrl+Z">Undo</button>
+        <button id="redo" title="Ctrl+Shift+Z">Redo</button>
+      </div>
+      <label class="slider">
+        <span>Turn speed</span>
+        <input id="speed" type="range" min="40" max="600" step="10" value="220" style="direction: rtl">
+      </label>
+      <label class="slider">
+        <span>Scramble length</span>
+        <input id="scramble-len" type="number" min="1" max="50" value="11">
+      </label>
+    </section>
+
+    <section>
+      <h2>Moves</h2>
+      <div id="move-grid"></div>
+    </section>
+
+    <section>
+      <h2>Play a sequence</h2>
+      <form id="alg-form" class="row">
+        <input id="alg-input" type="text" placeholder="R U R' U'" spellcheck="false" autocomplete="off">
+        <button type="submit">Play</button>
+      </form>
+      <div id="alg-error" class="error"></div>
+    </section>
+
+    <section>
+      <h2>State</h2>
+      <div id="net"></div>
+      <dl>
+        <dt>Scramble</dt><dd id="scramble-text" class="mono">—</dd>
+        <dt>Moves (<span id="move-count">0</span>) <button id="copy-history" class="link" title="Copy moves">copy</button></dt>
+        <dd id="history" class="mono">—</dd>
+      </dl>
+    </section>
+  </aside>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

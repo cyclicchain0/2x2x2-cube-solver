@@ -1,0 +1,167 @@
+:root {
+  --bg: #101216;
+  --panel: #171a20;
+  --line: #2a2f38;
+  --text: #e6e8ec;
+  --muted: #8b93a1;
+  --accent: #4c8dff;
+  --good: #3ecf8e;
+  --warn: #f0b429;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  overflow: hidden;
+}
+
+#viewport {
+  position: relative;
+  min-width: 0;
+  background: radial-gradient(ellipse at 50% 40%, #232833 0%, var(--bg) 70%);
+}
+#viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  outline: none;
+}
+
+.hint {
+  position: absolute;
+  left: 0; right: 0; bottom: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12.5px;
+  pointer-events: none;
+  line-height: 1.9;
+}
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.4em;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: #1b1f26;
+  color: var(--text);
+  font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: center;
+}
+
+#panel {
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 18px 18px 28px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+h2 {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+section { padding: 16px 0; border-top: 1px solid var(--line); }
+
+#status {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #22262e;
+}
+#status[data-state="solved"]    { color: var(--good); background: rgba(62, 207, 142, 0.12); }
+#status[data-state="scrambled"] { color: var(--warn); background: rgba(240, 180, 41, 0.12); }
+#status[data-state="busy"]      { color: var(--accent); background: rgba(76, 141, 255, 0.12); }
+
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.row > input { flex: 3; min-width: 0; }
+
+button, input[type="text"], input[type="number"] {
+  font: inherit;
+  color: var(--text);
+  background: #20242c;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 10px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: #282d37; border-color: #3a4150; }
+button:active:not(:disabled) { transform: translateY(1px); }
+button:disabled { opacity: 0.4; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button.primary:hover:not(:disabled) { background: #5d99ff; border-color: #5d99ff; }
+button.link {
+  background: none; border: none; padding: 0 4px;
+  color: var(--accent); font-size: 12px; text-transform: none; letter-spacing: 0;
+}
+input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.slider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  color: var(--muted);
+}
+.slider input[type="range"] { width: 150px; accent-color: var(--accent); }
+.slider input[type="number"] { width: 70px; padding: 4px 8px; }
+
+#move-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+button.move {
+  font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 7px 0;
+  border-left: 4px solid var(--face);
+}
+
+.error { color: #ff6b6b; font-size: 12.5px; min-height: 1em; margin-top: 6px; }
+
+#net {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(6, auto);
+  gap: 2px;
+  width: 100%;
+  margin-bottom: 14px;
+}
+.net-cell { aspect-ratio: 1; border-radius: 3px; }
+
+dl { margin: 0; }
+dt { color: var(--muted); font-size: 12px; margin-top: 8px; }
+dd { margin: 2px 0 0; word-break: break-word; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+
+@media (max-width: 760px) {
+  body { grid-template-columns: 1fr; grid-template-rows: 55vh auto; overflow: auto; }
+  #panel { border-left: none; border-top: 1px solid var(--line); }
+  .hint { display: none; }
+}

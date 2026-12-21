@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cube model tests</title>
+  <style>body { font: 14px ui-monospace, monospace; background: #111; color: #ddd; padding: 20px; } .fail { color: #f66; } .pass { color: #5d5; }</style>
+</head>
+<body>
+<pre id="out"></pre>
+<script type="module">
+import {
+  STICKERS, MOVES, MOVE_NAMES, solvedState, applyMove, applyMoves, isSolved,
+  invertMoves, parseAlgorithm, randomScramble,
+} from './js/cube.js';
+
+const out = document.getElementById('out');
+let failures = 0;
+const eq = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+function test(name, fn) {
+  try { fn(); out.innerHTML += `<span class="pass">PASS</span> ${name}\n`; }
+  catch (e) { failures++; out.innerHTML += `<span class="fail">FAIL</span> ${name}: ${e.message}\n`; }
+}
+function assert(cond, msg = 'assertion failed') { if (!cond) throw new Error(msg); }
+const S = solvedState();
+const idx = (face, i) => 'URFDLB'.indexOf(face) * 4 + i;
+
+test('24 stickers, 8 cubies with 3 stickers each', () => {
+  assert(STICKERS.length === 24);
+  const counts = {};
+  for (const s of STICKERS) counts[s.pos] = (counts[s.pos] || 0) + 1;
+  assert(Object.keys(counts).length === 8 && Object.values(counts).every(c => c === 3));
+});
+
+test('every move is a permutation', () => {
+  for (const m of Object.values(MOVES)) assert(new Set(m.src).size === 24, m.name);
+});
+
+test("X^4 = id, X X' = id, X2 = X X", () => {
+  for (const f of 'URFDLB') {
+    assert(eq(applyMoves(S, [f, f, f, f]), S), `${f}^4`);
+    assert(eq(applyMoves(S, [f, f + "'"]), S), `${f}${f}'`);
+    assert(eq(applyMove(S, f + '2'), applyMoves(S, [f, f])), `${f}2`);
+  }
+});
+
+test("(R U R' U')^6 = id and not before", () => {
+  const sexy = parseAlgorithm("R U R' U'");
+  let s = S;
+  for (let k = 1; k <= 6; k++) {
+    s = applyMoves(s, sexy);
+    assert(isSolved(s) === (k === 6), `k=${k}`);
+  }
+});
+
+test('R takes the F face right column to U (clockwise as seen from R)', () => {
+  const s = applyMove(S, 'R');
+  assert(s[idx('U', 1)] === 2 && s[idx('U', 3)] === 2, 'U right column should be green (F)');
+  assert(s[idx('B', 0)] === 0 && s[idx('B', 2)] === 0, 'B left column should be white (U)');
+  assert(s[idx('U', 0)] === 0, 'U left column unchanged');
+});
+
+test('U takes F top row to L', () => {
+  const s = applyMove(S, 'U');
+  assert(s[idx('L', 0)] === 2 && s[idx('L', 1)] === 2);
+});
+
+test('F takes U bottom row to R', () => {
+  const s = applyMove(S, 'F');
+  assert(s[idx('R', 0)] === 0 && s[idx('R', 2)] === 0);
+});
+
+test('D, L, B are the mirror turns (D=F→R, L=U→F, B=U→L)', () => {
+  assert(applyMove(S, 'D')[idx('R', 2)] === 2, 'D: F bottom row goes to R');
+  assert(applyMove(S, 'L')[idx('F', 0)] === 0, 'L: U left column goes to F');
+  assert(applyMove(S, 'B')[idx('L', 0)] === 0, 'B: U top row goes to L');
+});
+
+test('R L\' (a whole-cube rotation) still counts as solved', () => {
+  assert(isSolved(applyMoves(S, ['R', "L'"])));
+});
+
+test('random scrambles keep valid corners and invert cleanly', () => {
+  const cubieKey = s => STICKERS.reduce((acc, st) => {
+    (acc[st.pos] ||= []).push(s[st.index]); return acc; }, {});
+  const validCorners = new Set(Object.values(cubieKey(S)).map(c => c.slice().sort().join()));
+  for (let t = 0; t < 200; t++) {
+    const moves = randomScramble(25);
+    const s = applyMoves(S, moves);
+    for (const c of Object.values(cubieKey(s))) assert(validCorners.has(c.slice().sort().join()), 'bad corner');
+    assert(eq(applyMoves(s, invertMoves(moves)), S), 'inverse');
+  }
+});
+
+test('parseAlgorithm', () => {
+  assert(eq(parseAlgorithm(" r U2 F' B2' D’ "), ['R', 'U2', "F'", 'B2', "D'"]));
+  let threw = false; try { parseAlgorithm('R M'); } catch { threw = true; }
+  assert(threw, 'should reject M');
+});
+
+test('fixed-corner moves reach exactly 3,674,160 states', () => {
+  // BFS over the 9 <U,R,F> moves. A state is packed as a base-6 number over 20 stickers:
+  // the 3 DBL stickers never move, and the last free sticker is implied by the colour counts.
+  // 6^20 < 2^53, so the packing is exact.
+  const moves = ['U', "U'", 'U2', 'R', "R'", 'R2', 'F', "F'", 'F2'].map(n => MOVES[n].src);
+  const fixed = [...Array(24).keys()].filter(i => moves.every(src => src[i] === i));
+  assert(fixed.length === 3, 'DBL corner should be fixed');
+  const free = [...Array(24).keys()].filter(i => !fixed.includes(i)).slice(0, 20);
+  const pack = s => { let k = 0; for (const i of free) k = k * 6 + s[i]; return k; };
+  const seen = new Set([pack(S)]);
+  let frontier = [S];
+  while (frontier.length) {
+    const next = [];
+    for (const s of frontier) for (const src of moves) {
+      const t = new Uint8Array(24);
+      for (let j = 0; j < 24; j++) t[j] = s[src[j]];
+      const k = pack(t);
+      if (!seen.has(k)) { seen.add(k); next.push(t); }
+    }
+    frontier = next;
+  }
+  assert(seen.size === 3674160, `got ${seen.size}`);
+});
+
+out.innerHTML += failures ? `\n${failures} FAILED\n` : '\nALL PASSED\n';
+document.title = failures ? 'FAILED' : 'PASSED';
+</script>
+</body>
+</html>
