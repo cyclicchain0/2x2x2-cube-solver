@@ -18,7 +18,7 @@
       Drag a face to turn it · drag outside the cube to rotate the view · scroll to zoom<br>
       Keys: <kbd>U</kbd> <kbd>D</kbd> <kbd>L</kbd> <kbd>R</kbd> <kbd>F</kbd> <kbd>B</kbd>
       (<kbd>Shift</kbd> = counter-clockwise) · <kbd>Space</kbd> scramble · <kbd>Esc</kbd> reset ·
-      <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo
+      <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>N</kbd> solver step
     </div>
   </main>
 
@@ -43,6 +43,27 @@
         <span>Scramble length</span>
         <input id="scramble-len" type="number" min="1" max="50" value="11">
       </label>
+    </section>
+
+    <section id="solver">
+      <h2>Solver</h2>
+      <div class="row">
+        <select id="solver-method" aria-label="Solving method">
+          <option value="bfs">Breadth-first search (optimal)</option>
+        </select>
+      </div>
+      <div id="solver-distance" class="solver-distance">—</div>
+      <div id="solver-plan" class="mono"></div>
+      <div class="row">
+        <button id="solver-step" title="N">Step</button>
+        <button id="solver-play" class="primary">Solve</button>
+        <button id="solver-stop" hidden>Stop</button>
+      </div>
+      <details>
+        <summary>States per BFS depth</summary>
+        <div id="bfs-chart"></div>
+      </details>
+      <div id="solver-status" class="muted small"></div>
     </section>
 
     <section>

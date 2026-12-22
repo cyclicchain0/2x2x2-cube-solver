@@ -165,3 +165,44 @@ dd { margin: 2px 0 0; word-break: break-word; }
   #panel { border-left: none; border-top: 1px solid var(--line); }
   .hint { display: none; }
 }
+
+/* ---------------------------------------------------------------- solver */
+select {
+  font: inherit;
+  color: var(--text);
+  background: #20242c;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 8px;
+}
+.solver-distance { font-size: 16px; font-weight: 600; margin: 12px 0 8px; }
+#solver-plan { display: flex; flex-wrap: wrap; gap: 4px; min-height: 28px; margin-bottom: 10px; }
+.pm {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #22262e;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+.pm.done { opacity: 0.35; text-decoration: line-through; }
+.pm.next { background: rgba(76, 141, 255, 0.18); border-color: var(--accent); color: #fff; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; margin-top: 10px; }
+
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+#bfs-chart { margin-top: 8px; display: grid; gap: 3px; }
+.bfs-row {
+  display: grid;
+  grid-template-columns: 18px 1fr 76px;
+  gap: 8px;
+  align-items: center;
+  font: 11.5px ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+.bfs-row .d { text-align: right; }
+.bfs-row .n { text-align: right; }
+.bfs-row .bar { height: 10px; background: #1d2128; border-radius: 3px; overflow: hidden; }
+.bfs-row .bar > span { display: block; height: 100%; background: #3a4b6a; border-radius: 3px; }
+.bfs-row.current { color: var(--text); }
+.bfs-row.current .bar > span { background: var(--accent); }

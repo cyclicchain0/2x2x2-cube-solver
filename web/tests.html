@@ -121,6 +121,49 @@ test('fixed-corner moves reach exactly 3,674,160 states', () => {
   assert(seen.size === 3674160, `got ${seen.size}`);
 });
 
+// ---------------------------------------------------------------- solver
+
+const { encode, decode, normalize, N_STATES } = await import('./js/solver/coords.js');
+const { runBFS, solve, distance, UNVISITED } = await import('./js/solver/bfs.js');
+
+test('encode/decode round-trip (after normalising orientation)', () => {
+  assert(encode(S) === 0, 'solved should be index 0');
+  for (let t = 0; t < 500; t++) {
+    const s = applyMoves(S, randomScramble(30));
+    const i = encode(s);
+    assert(i >= 0 && i < N_STATES, 'range');
+    assert(eq(decode(i), normalize(s)), 'decode(encode(s)) != normalize(s)');
+  }
+});
+
+test('a rotated solved cube encodes as solved', () => {
+  assert(encode(applyMoves(S, ['R', "L'"])) === 0);
+  assert(encode(applyMoves(S, ['U', "D'", 'F2', 'B2'])) === 0);
+});
+
+let bfs;
+test('BFS depth counts match the known 2x2 distribution (half-turn metric)', () => {
+  bfs = runBFS();
+  const known = [1, 9, 54, 321, 1847, 9992, 50136, 227536, 870072, 1887748, 623800, 2644];
+  assert(eq(bfs.layers, known), `got ${bfs.layers.join(',')}`);
+  assert(!bfs.dist.includes(UNVISITED), 'every index visited');
+});
+
+test('solve() gives optimal solutions that actually solve (scrambles use all 6 faces)', () => {
+  for (let t = 0; t < 300; t++) {
+    const s = applyMoves(S, randomScramble(20));
+    const sol = solve(bfs.dist, s);
+    assert(sol.length === distance(bfs.dist, s) && sol.length <= 11, 'length');
+    assert(isSolved(applyMoves(s, sol)), `not solved: ${sol.join(' ')}`);
+  }
+  assert(solve(bfs.dist, S).length === 0);
+  for (let t = 0; t < 100; t++) {
+    const s = applyMoves(S, randomScramble(15));
+    assert(distance(bfs.dist, applyMoves(s, ['R', "L'"])) === distance(bfs.dist, s), 'rotation changed distance');
+  }
+  assert(eq(solve(bfs.dist, applyMoves(S, ['R2', "U'"])), ['U', 'R2']), 'known 2-move case');
+});
+
 out.innerHTML += failures ? `\n${failures} FAILED\n` : '\nALL PASSED\n';
 document.title = failures ? 'FAILED' : 'PASSED';
 </script>

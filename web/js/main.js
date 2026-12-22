@@ -4,6 +4,7 @@ import {
 } from './cube.js';
 import { CubeView, FACE_COLORS } from './view.js';
 import { attachInteraction } from './interaction.js';
+import { attachSolverPanel } from './solverPanel.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -19,6 +20,7 @@ let queue = [];          // { name, duration }
 let running = false;
 let scrambleText = '';
 let speed = Number($('#speed').value);
+const listeners = [];
 
 function enqueue(name, { record = true, duration = speed } = {}) {
   if (record) { history.push(name); redoStack = []; }
@@ -38,14 +40,13 @@ async function run() {
   }
   running = false;
   updateUI();
+  for (const resolve of idleWaiters.splice(0)) resolve();
 }
 
 /** Wait until every queued move has been animated. */
+const idleWaiters = [];
 function idle() {
-  return new Promise(resolve => {
-    const check = () => (running ? requestAnimationFrame(check) : resolve());
-    check();
-  });
+  return running ? new Promise(resolve => idleWaiters.push(resolve)) : Promise.resolve();
 }
 
 function undo() {
@@ -136,6 +137,7 @@ function updateUI() {
   $('#scramble-text').textContent = scrambleText || '—';
   $('#undo').disabled = !history.length;
   $('#redo').disabled = !redoStack.length;
+  for (const fn of listeners) fn();
 }
 
 buildMoveButtons();
@@ -144,6 +146,14 @@ view.setState(state);
 updateUI();
 
 attachInteraction(view, name => enqueue(name));
+
+const solver = attachSolverPanel({
+  getState: () => state,
+  isBusy: () => running,
+  enqueue: name => enqueue(name),
+  idle,
+  onChange: fn => listeners.push(fn),
+});
 
 $('#scramble').addEventListener('click', scramble);
 $('#reset').addEventListener('click', reset);
@@ -167,6 +177,7 @@ window.addEventListener('keydown', e => {
   const face = e.key.toUpperCase();
   if (FACES.includes(face)) enqueue(face + (e.shiftKey ? "'" : ''));
   else if (e.key === ' ') { e.preventDefault(); scramble(); }
+  else if (e.key.toLowerCase() === 'n') solver.step();
   else if (e.key === 'Escape') reset();
 });
 
@@ -178,4 +189,5 @@ window.cube = {
   play: text => applyAlgorithm(text),
   scramble, reset, undo, redo, idle,
   view,
+  solver,
 };
