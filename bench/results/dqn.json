@@ -1,0 +1,134 @@
+{
+  "name": "dqn",
+  "seconds": 0.02936499399947934,
+  "solve_rate": 0.42995169082125606,
+  "optimal_rate": 0.8002496878901373,
+  "mean_excess": 0.5480649188514357,
+  "by_depth": [
+    {
+      "depth": 1,
+      "n": 9,
+      "solved": 9,
+      "solve_rate": 1.0,
+      "mean_length": 1.0,
+      "mean_optimal": 1.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 2,
+      "n": 54,
+      "solved": 54,
+      "solve_rate": 1.0,
+      "mean_length": 2.0,
+      "mean_optimal": 2.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 3,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 3.005,
+      "mean_optimal": 3.0,
+      "optimal_rate": 0.995
+    },
+    {
+      "depth": 4,
+      "n": 200,
+      "solved": 195,
+      "solve_rate": 0.975,
+      "mean_length": 4.01025641025641,
+      "mean_optimal": 4.0,
+      "optimal_rate": 0.9897435897435898
+    },
+    {
+      "depth": 5,
+      "n": 200,
+      "solved": 188,
+      "solve_rate": 0.94,
+      "mean_length": 5.48936170212766,
+      "mean_optimal": 5.0,
+      "optimal_rate": 0.675531914893617
+    },
+    {
+      "depth": 6,
+      "n": 200,
+      "solved": 89,
+      "solve_rate": 0.445,
+      "mean_length": 7.415730337078652,
+      "mean_optimal": 6.0,
+      "optimal_rate": 0.47191011235955055
+    },
+    {
+      "depth": 7,
+      "n": 200,
+      "solved": 36,
+      "solve_rate": 0.18,
+      "mean_length": 8.88888888888889,
+      "mean_optimal": 7.0,
+      "optimal_rate": 0.3611111111111111
+    },
+    {
+      "depth": 8,
+      "n": 200,
+      "solved": 13,
+      "solve_rate": 0.065,
+      "mean_length": 10.846153846153847,
+      "mean_optimal": 8.0,
+      "optimal_rate": 0.15384615384615385
+    },
+    {
+      "depth": 9,
+      "n": 200,
+      "solved": 12,
+      "solve_rate": 0.06,
+      "mean_length": 15.833333333333334,
+      "mean_optimal": 9.0,
+      "optimal_rate": 0.16666666666666666
+    },
+    {
+      "depth": 10,
+      "n": 200,
+      "solved": 1,
+      "solve_rate": 0.005,
+      "mean_length": 21.0,
+      "mean_optimal": 10.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 11,
+      "n": 200,
+      "solved": 4,
+      "solve_rate": 0.02,
+      "mean_length": 16.0,
+      "mean_optimal": 11.0,
+      "optimal_rate": 0.0
+    }
+  ],
+  "config": {
+    "steps": 5000000,
+    "n_envs": 16,
+    "net_arch": [
+      512,
+      512,
+      256
+    ],
+    "learning_rate": 0.0003,
+    "buffer_size": 1000000,
+    "learning_starts": 20000,
+    "batch_size": 512,
+    "gamma": 0.95,
+    "train_freq": 1,
+    "gradient_steps": 4,
+    "target_update_interval": 10000,
+    "exploration_fraction": 0.02,
+    "exploration_final_eps": 0.05,
+    "threshold": 0.9,
+    "window": 2000,
+    "eval_every": 250000,
+    "eval_max_moves": 30,
+    "seed": 0,
+    "max_moves": 30,
+    "policy": "greedy"
+  }
+}

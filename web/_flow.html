@@ -1,0 +1,80 @@
+<!DOCTYPE html><html><body><iframe id="f" src="index.html" style="width:1280px;height:900px;border:0"></iframe><pre id="out">running</pre>
+<script type="module">
+const f = document.getElementById('f');
+await new Promise(r => f.onload = r);
+const w = f.contentWindow, d = w.document, cube = w.cube, view = cube.view;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let T = 0, pumping = true;
+(async () => { while (pumping) { view._tick(T += 50); await sleep(10); } })();
+const log = []; let fails = 0;
+const $ = id => d.getElementById(id), txt = id => $(id).textContent;
+const solvedNow = () => { const st = cube.state; for (let f = 0; f < 6; f++) for (let k = 1; k < 4; k++) if (st[f*4+k] !== st[f*4]) return false; return true; };  // any orientation, like the app
+const check = (name, ok, extra = '') => { if (!ok) fails++; log.push(`${ok ? 'PASS' : 'FAIL'} ${name}${extra ? ' | ' + extra : ''}`); };
+const rowsText = () => [...d.querySelectorAll('.solver-row .out')].map(e => e.textContent.replace(/\s+/g, ' ')).join(' / ');
+const chips = () => d.querySelectorAll('.pm').length;
+const radio = id => { const r = d.querySelector(`input[name=solver][value=${id}]`); r.checked = true; r.dispatchEvent(new w.Event('change', { bubbles: true })); };
+const waitSolved = async (ms = 20000) => { const t0 = Date.now(); while (!solvedNow()) { if (Date.now() - t0 > ms) return false; await sleep(30); } return true; };
+try {
+  while (!txt('solver-status').includes('explored') || d.querySelector('.solver-row .out').textContent === 'loading…') await sleep(50);
+  await sleep(500);
+
+  // 1. scramble must not solve or reveal anything
+  $('scramble').click(); await sleep(2500); await cube.idle(); await sleep(300);
+  check('after Scramble the cube is scrambled', !solvedNow());
+  check('after Scramble no solver has run', rowsText() === 'not run / not run', rowsText());
+  check('after Scramble no moves or distance shown', chips() === 0 && !txt('solver-position').includes('Optimal'), txt('solver-position'));
+  check('Solve is enabled', !$('solver-play').disabled, $('solver-play').textContent);
+
+  // 2. DQN: run on deep scramble -> plays attempt, does not solve
+  radio('dqn'); await sleep(100);
+  check('selecting DQN changes the card', txt('detail-name') === 'DQN' && $('solver-play').textContent === 'Solve with DQN', $('solver-play').textContent);
+  check('selecting DQN does not solve or run anything', !solvedNow() && rowsText() === 'not run / not run');
+
+  // 3. Run all: fills both rows, does not move the cube
+  const before = cube.state.join();
+  $('solver-all').click(); await sleep(100);
+  check('Run all fills both rows', /moves/.test(rowsText().split(' / ')[0]) && !rowsText().includes('not run'), rowsText());
+  check('Run all did not move the cube', cube.state.join() === before && cube.history.length === 0);
+  check('hint shows optimal length now', txt('solver-position').includes('Optimal solution'), txt('solver-position'));
+
+  // 4. BFS Solve
+  radio('bfs'); await sleep(100);
+  check('BFS selected shows BFS moves', chips() > 0 && txt('detail-name') === 'BFS', txt('detail-summary'));
+  $('solver-play').click();
+  check('BFS Solve solves', await waitSolved() && (await cube.idle(), true));
+  await sleep(300);
+  check('results persist after solving (both solvers)', !rowsText().includes('not run'), rowsText());
+  check('badge says Solved', txt('detail-badge') === 'Solved', txt('detail-badge'));
+
+  // 5. manual move clears results
+  cube.move('R'); await cube.idle(); await sleep(200);
+  check('a manual move clears results', rowsText() === 'not run / not run' && chips() === 0, rowsText());
+
+  // 6. Scramble pressed during a Solve must stay scrambled (several timings)
+  for (const delay of [0, 40, 120, 400]) {
+    await cube.reset(); cube.play("R U F' U2 R' F2 U"); await cube.idle(); await sleep(100);
+    radio('bfs'); $('solver-play').click(); await sleep(delay);
+    $('scramble').click();
+    await sleep(3000); await cube.idle(); await sleep(600);
+    check(`Scramble ${delay} ms into a Solve stays scrambled`, !solvedNow() && cube.history.length === 0);
+  }
+
+  // 7. Reset / undo / manual turn during Solve also cancel it
+  await cube.reset(); cube.play("R U F' U2 R' F2 U"); await cube.idle(); await sleep(100);
+  $('solver-play').click(); await sleep(150); cube.move('D'); await sleep(2500); await cube.idle(); await sleep(300);
+  check('a manual turn during Solve cancels it', !solvedNow());
+
+  // 8. switching solver during play stops it
+  await cube.reset(); cube.play("R U F' U2 R' F2 U"); await cube.idle(); await sleep(100);
+  radio('bfs'); $('solver-play').click(); await sleep(150); radio('dqn'); await sleep(2500); await cube.idle(); await sleep(300);
+  check('switching solver during Solve stops it', !solvedNow());
+
+  // 9. DQN attempt on a hard position: plays moves, ends unsolved, says so
+  await cube.reset(); cube.play("R U2 F' R F U' R2 F2 U R'"); await cube.idle(); await sleep(100);
+  radio('dqn'); $('solver-play').click(); await sleep(4000); await cube.idle(); await sleep(500);
+  check('DQN attempt: still unsolved', !solvedNow());
+  check('DQN attempt: reported as stuck', txt('detail-badge') === 'Gets stuck', txt('detail-summary').slice(0, 90));
+  check('DQN attempt: button offers retry', $('solver-play').textContent.startsWith('Try DQN again'), $('solver-play').textContent);
+} catch (e) { fails++; log.push('ERROR ' + e.message + e.stack); }
+pumping = false; document.getElementById('out').textContent = log.join('\n') + `\n${fails ? fails + ' FAILED' : 'ALL PASSED'}`;
+</script></body></html>

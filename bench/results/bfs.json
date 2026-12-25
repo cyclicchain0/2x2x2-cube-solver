@@ -1,0 +1,109 @@
+{
+  "name": "bfs",
+  "seconds": 0.14321713299432304,
+  "solve_rate": 1.0,
+  "optimal_rate": 1.0,
+  "mean_excess": 0.0,
+  "by_depth": [
+    {
+      "depth": 1,
+      "n": 9,
+      "solved": 9,
+      "solve_rate": 1.0,
+      "mean_length": 1.0,
+      "mean_optimal": 1.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 2,
+      "n": 54,
+      "solved": 54,
+      "solve_rate": 1.0,
+      "mean_length": 2.0,
+      "mean_optimal": 2.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 3,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 3.0,
+      "mean_optimal": 3.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 4,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 4.0,
+      "mean_optimal": 4.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 5,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 5.0,
+      "mean_optimal": 5.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 6,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 6.0,
+      "mean_optimal": 6.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 7,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 7.0,
+      "mean_optimal": 7.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 8,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 8.0,
+      "mean_optimal": 8.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 9,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 9.0,
+      "mean_optimal": 9.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 10,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 10.0,
+      "mean_optimal": 10.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 11,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 11.0,
+      "mean_optimal": 11.0,
+      "optimal_rate": 1.0
+    }
+  ],
+  "config": {}
+}

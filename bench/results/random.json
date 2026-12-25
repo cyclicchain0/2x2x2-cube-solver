@@ -1,0 +1,111 @@
+{
+  "name": "random",
+  "seconds": 0.013015243006520905,
+  "solve_rate": 0.001610305958132045,
+  "optimal_rate": 1.0,
+  "mean_excess": 0.0,
+  "by_depth": [
+    {
+      "depth": 1,
+      "n": 9,
+      "solved": 1,
+      "solve_rate": 0.1111111111111111,
+      "mean_length": 1.0,
+      "mean_optimal": 1.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 2,
+      "n": 54,
+      "solved": 1,
+      "solve_rate": 0.018518518518518517,
+      "mean_length": 2.0,
+      "mean_optimal": 2.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 3,
+      "n": 200,
+      "solved": 1,
+      "solve_rate": 0.005,
+      "mean_length": 3.0,
+      "mean_optimal": 3.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 4,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 4.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 5,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 5.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 6,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 6.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 7,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 7.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 8,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 8.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 9,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 9.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 10,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 10.0,
+      "optimal_rate": 0.0
+    },
+    {
+      "depth": 11,
+      "n": 200,
+      "solved": 0,
+      "solve_rate": 0.0,
+      "mean_length": null,
+      "mean_optimal": 11.0,
+      "optimal_rate": 0.0
+    }
+  ],
+  "config": {
+    "max_moves": 30
+  }
+}

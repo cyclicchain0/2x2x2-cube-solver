@@ -47,20 +47,27 @@
 
     <section id="solver">
       <h2>Solver</h2>
-      <div class="row">
-        <select id="solver-method" aria-label="Solving method">
-          <option value="bfs">Breadth-first search (optimal)</option>
-        </select>
+      <div id="solver-position" class="solver-position">—</div>
+      <div id="solver-list" role="radiogroup" aria-label="Solver"></div>
+      <button id="solver-all" class="link" title="Run every solver on this position and compare, without moving the cube">Run all solvers to compare</button>
+
+      <div class="detail-card">
+        <div class="detail-head">
+          <strong id="detail-name"></strong>
+          <span id="detail-badge" class="badge muted"></span>
+        </div>
+        <p id="detail-about" class="muted small"></p>
+        <div id="detail-summary" class="detail-summary"></div>
+        <div id="solver-plan" class="mono"></div>
+        <div class="row">
+          <button id="solver-step" title="N">Step</button>
+          <button id="solver-play" class="primary">Solve</button>
+          <button id="solver-stop" hidden>Stop</button>
+        </div>
       </div>
-      <div id="solver-distance" class="solver-distance">—</div>
-      <div id="solver-plan" class="mono"></div>
-      <div class="row">
-        <button id="solver-step" title="N">Step</button>
-        <button id="solver-play" class="primary">Solve</button>
-        <button id="solver-stop" hidden>Stop</button>
-      </div>
+
       <details>
-        <summary>States per BFS depth</summary>
+        <summary>Positions by distance from solved</summary>
         <div id="bfs-chart"></div>
       </details>
       <div id="solver-status" class="muted small"></div>

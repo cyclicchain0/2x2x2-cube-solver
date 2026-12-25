@@ -1,0 +1,24 @@
+<!DOCTYPE html><html><body><iframe id="f" src="index.html" style="width:1280px;height:900px;border:0"></iframe><pre id="out">running</pre>
+<script type="module">
+const f = document.getElementById('f');
+await new Promise(r => f.onload = r);
+const w = f.contentWindow, d = w.document, cube = w.cube, view = cube.view;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let T = 0, pumping = true;
+(async () => { while (pumping) { view._tick(T += 50); await sleep(10); } })();
+const log = []; const txt = id => d.getElementById(id).textContent;
+const solvedNow = () => cube.state.every((v, i) => v === (i >> 2));
+try {
+  while (!txt('solver-status').includes('explored')) await sleep(50);
+  // A: plain scramble, no solver activity
+  await cube.scramble(); await cube.idle(); await sleep(500);
+  log.push('A plain Scramble -> cube solved? ' + solvedNow() + ' | history ' + cube.history.length);
+  // B: start Solve, then click Scramble while it is playing
+  cube.reset(); await cube.idle(); cube.play("R U F' U2 R' F2 U"); await cube.idle();
+  d.getElementById('solver-play').click(); await sleep(150);
+  d.getElementById('scramble').click();
+  await sleep(2500); await cube.idle(); await sleep(500);
+  log.push('B Scramble pressed during Solve -> cube solved? ' + solvedNow());
+} catch (e) { log.push('ERROR ' + e.message); }
+pumping = false; document.getElementById('out').textContent = log.join('\n');
+</script></body></html>

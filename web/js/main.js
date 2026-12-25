@@ -21,8 +21,13 @@ let running = false;
 let scrambleText = '';
 let speed = Number($('#speed').value);
 const listeners = [];
+// Bumped on every change the user makes (turns, scramble, reset, undo/redo), but not on
+// moves the solver plays. The solver panel uses it to drop stale results and to cancel
+// a Solve in progress as soon as the user does anything else.
+let epoch = 0;
 
-function enqueue(name, { record = true, duration = speed } = {}) {
+function enqueue(name, { record = true, duration = speed, by = 'user' } = {}) {
+  if (by !== 'solver') epoch++;
   if (record) { history.push(name); redoStack = []; }
   queue.push({ name, duration });
   updateUI();
@@ -64,6 +69,7 @@ function redo() {
 }
 
 async function reset() {
+  epoch++;
   queue = [];
   await idle();
   state = solvedState();
@@ -150,7 +156,8 @@ attachInteraction(view, name => enqueue(name));
 const solver = attachSolverPanel({
   getState: () => state,
   isBusy: () => running,
-  enqueue: name => enqueue(name),
+  enqueue: name => enqueue(name, { by: 'solver' }),
+  getEpoch: () => epoch,
   idle,
   onChange: fn => listeners.push(fn),
 });

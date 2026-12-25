@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!--
+  Exports reference data from the browser implementation (web/js) for tests/test_parity.py.
+  Regenerate from the repo root with:
+    python3 tests/fixtures/export_js_reference.py
+-->
+<meta charset="utf-8">
+<pre id="out">pending</pre>
+<script type="module">
+import { MOVES, MOVE_NAMES, solvedState, applyMoves, randomScramble } from '../../web/js/cube.js';
+import { encode, normalize } from '../../web/js/solver/coords.js';
+import { runBFS, solve } from '../../web/js/solver/bfs.js';
+
+const { dist, layers } = runBFS();
+const S = solvedState();
+const cases = [];
+for (let i = 0; i < 200; i++) {
+  const scramble = randomScramble(1 + (i % 25));
+  const state = applyMoves(S, scramble);
+  cases.push({
+    scramble,
+    state: Array.from(state),
+    index: encode(state),
+    normalized: Array.from(normalize(state)),
+    distance: dist[encode(state)],
+    solution: solve(dist, state),
+  });
+}
+const moves = Object.fromEntries(MOVE_NAMES.map(n => [n, Array.from(MOVES[n].src)]));
+document.getElementById('out').textContent = JSON.stringify({ layers, moves, cases });
+</script>
