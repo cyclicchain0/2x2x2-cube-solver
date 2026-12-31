@@ -164,6 +164,77 @@ test('solve() gives optimal solutions that actually solve (scrambles use all 6 f
   assert(eq(solve(bfs.dist, applyMoves(S, ['R2', "U'"])), ['U', 'R2']), 'known 2-move case');
 });
 
+// ---------------------------------------------------------------- guided search
+
+const { loadDQN } = await import('./js/solver/dqn.js');
+const { dqnSearch, WEIGHT } = await import('./js/solver/search.js');
+const { samplePositions, summarize, scrambleFor, mulberry32 } = await import('./js/batch.js');
+const net = await loadDQN('./models/dqn');
+async function atest(name, fn) {
+  try { await fn(); out.innerHTML += `<span class="pass">PASS</span> ${name}\n`; }
+  catch (e) { failures++; out.innerHTML += `<span class="fail">FAIL</span> ${name}: ${e.message}\n`; }
+}
+
+await atest('search matches the Python reference exactly (moves and expansions)', () => {
+  const ref = net.meta.search_check;
+  assert(ref.weight === WEIGHT, 'weight differs from Python');
+  ref.states.forEach((st, i) => {
+    const r = dqnSearch(net, Uint8Array.from(st));
+    assert(eq(r.moves, ref.moves[i]), `state ${i}: moves differ ${r.moves} vs ${ref.moves[i]}`);
+    assert(r.expansions === ref.expansions[i], `state ${i}: expansions ${r.expansions} vs ${ref.expansions[i]}`);
+  });
+});
+
+await atest('search solves distance-11 positions, never repeating a position', () => {
+  for (let t = 0; t < 8; t++) {
+    const pos = samplePositions({ count: 1, mode: 'depth', depth: 11, seed: 100 + t }, bfs.dist)[0];
+    const r = dqnSearch(net, pos.state);
+    assert(r.moves && isSolved(applyMoves(pos.state, r.moves)), 'not solved');
+    let s = pos.state; const seen = new Set([encode(s)]);
+    for (const m of r.moves) { s = applyMoves(s, [m]); const k = encode(s); assert(!seen.has(k), 'revisited a position'); seen.add(k); }
+  }
+});
+
+await atest('search still finishes with a useless or misleading heuristic', () => {
+  const start = applyMoves(S, parseAlgorithm("R U F' R2"));
+  for (const q of [() => new Float64Array(9), () => Float64Array.from([0, 0, 0, 5, 5, 5, 0, 0, 0])]) {
+    for (const weight of [0, 0.5, 1]) {
+      const r = dqnSearch({ q }, start, { weight, budget: 200000 });
+      assert(r.moves && isSolved(applyMoves(start, r.moves)), `weight ${weight} did not solve`);
+    }
+  }
+});
+
+await atest('search budget and stop are honoured', () => {
+  const start = applyMoves(S, parseAlgorithm("R U2 F' R F U' R2 F2 U R'"));
+  const flat = { q: () => new Float64Array(9) };
+  const b = dqnSearch(flat, start, { weight: 0, budget: 100 });
+  assert(b.moves === null && b.reason === 'budget' && b.expansions === 100);
+  const st = dqnSearch(flat, start, { weight: 0, shouldStop: () => true });
+  assert(st.moves === null && st.reason === 'stopped');
+});
+
+await atest('batch sampling is seeded, uses the right depths, and scrambles reproduce the position', () => {
+  const a = samplePositions({ count: 30, mode: 'spread', seed: 5 }, bfs.dist);
+  const b = samplePositions({ count: 30, mode: 'spread', seed: 5 }, bfs.dist);
+  assert(a.every((p, i) => p.index === b[i].index), 'not reproducible');
+  assert(a.every((p, i) => p.optimal === 1 + (i % 11) && distance(bfs.dist, p.state) === p.optimal), 'wrong depths');
+  const r = samplePositions({ count: 200, mode: 'random', seed: 1 }, bfs.dist);
+  assert(r.every(p => p.optimal >= 1) && r.filter(p => p.optimal >= 8).length > 150, 'random should be mostly deep');
+  for (const p of a.slice(0, 11)) assert(encode(applyMoves(S, scrambleFor(p.state, bfs.dist))) === p.index, 'scramble does not give the position');
+});
+
+await atest('batch summary arithmetic', () => {
+  const rows = [
+    { optimal: 5, results: { x: { solved: true, length: 5, ms: 1, expansions: null } } },
+    { optimal: 6, results: { x: { solved: true, length: 8, ms: 3, expansions: null } } },
+    { optimal: 7, results: { x: { solved: false, length: null, ms: 2, expansions: null } } },
+  ];
+  const m = summarize(rows, ['x']).x;
+  assert(m.n === 3 && m.solved === 2 && Math.abs(m.solveRate - 2 / 3) < 1e-9 && m.optimalRate === 0.5);
+  assert(m.meanLength === 6.5 && m.meanExcess === 1 && m.meanMs === 2 && m.maxMs === 3);
+});
+
 out.innerHTML += failures ? `\n${failures} FAILED\n` : '\nALL PASSED\n';
 document.title = failures ? 'FAILED' : 'PASSED';
 </script>

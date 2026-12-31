@@ -1,0 +1,115 @@
+{
+  "name": "dqn-search",
+  "seconds": 28.12020848300017,
+  "solve_rate": 1.0,
+  "optimal_rate": 0.5764895330112721,
+  "mean_excess": 1.2259796027911969,
+  "by_depth": [
+    {
+      "depth": 1,
+      "n": 9,
+      "solved": 9,
+      "solve_rate": 1.0,
+      "mean_length": 1.0,
+      "mean_optimal": 1.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 2,
+      "n": 54,
+      "solved": 54,
+      "solve_rate": 1.0,
+      "mean_length": 2.0,
+      "mean_optimal": 2.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 3,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 3.0,
+      "mean_optimal": 3.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 4,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 4.0,
+      "mean_optimal": 4.0,
+      "optimal_rate": 1.0
+    },
+    {
+      "depth": 5,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 5.225,
+      "mean_optimal": 5.0,
+      "optimal_rate": 0.9
+    },
+    {
+      "depth": 6,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 6.73,
+      "mean_optimal": 6.0,
+      "optimal_rate": 0.66
+    },
+    {
+      "depth": 7,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 8.23,
+      "mean_optimal": 7.0,
+      "optimal_rate": 0.535
+    },
+    {
+      "depth": 8,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 9.985,
+      "mean_optimal": 8.0,
+      "optimal_rate": 0.36
+    },
+    {
+      "depth": 9,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 11.265,
+      "mean_optimal": 9.0,
+      "optimal_rate": 0.23
+    },
+    {
+      "depth": 10,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 12.52,
+      "mean_optimal": 10.0,
+      "optimal_rate": 0.17
+    },
+    {
+      "depth": 11,
+      "n": 200,
+      "solved": 200,
+      "solve_rate": 1.0,
+      "mean_length": 13.465,
+      "mean_optimal": 11.0,
+      "optimal_rate": 0.2
+    }
+  ],
+  "config": {
+    "weight": 0.5,
+    "network": "dqn",
+    "policy": "weighted best-first search with visited set",
+    "mean_expansions": 127.61245303274289,
+    "max_expansions": 2125
+  }
+}

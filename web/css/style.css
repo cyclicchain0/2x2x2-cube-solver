@@ -237,3 +237,36 @@ summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
 .pm.attempt { border-style: dashed; }
 #solver-all { display: block; margin: -4px 0 12px; padding: 0; }
 #solver-all:disabled { opacity: 0.4; cursor: default; }
+
+/* batch dialog */
+#batch-open { display: block; margin: -8px 0 12px; padding: 0; }
+#batch-dialog {
+  width: min(960px, 94vw);
+  max-height: 90vh;
+  padding: 18px 20px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+#batch-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.batch-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.batch-head h2 { margin: 0; font-size: 18px; text-transform: none; letter-spacing: 0; color: var(--text); }
+.batch-head h3 { margin: 14px 0 6px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.batch-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 0; }
+.batch-controls label { display: flex; align-items: center; gap: 6px; color: var(--muted); }
+.batch-controls input[type="number"] { width: 84px; padding: 4px 8px; }
+.batch-controls select { font: inherit; color: var(--text); background: #20242c; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+#batch-solvers { display: inline-flex; gap: 14px; }
+.check { display: inline-flex !important; color: var(--text) !important; }
+.check input { accent-color: var(--accent); }
+#batch-progress { width: 140px; accent-color: var(--accent); }
+.batch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.batch-table th, .batch-table td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+.batch-table th:first-child, .batch-table td:first-child { text-align: left; }
+.batch-table thead th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.batch-table tbody th { font-weight: 600; }
+.batch-table small { color: var(--muted); }
+.batch-scroll { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.batch-table.rows thead th { position: sticky; top: 0; background: var(--panel); }
+[hidden] { display: none !important; }

@@ -32,12 +32,17 @@ web/
   js/view.js         Three.js scene: cubies, turn animation, picking
   js/interaction.js  drag-to-turn gesture → move name
   js/main.js         move queue, undo/redo, scramble, panel UI, keyboard
-  js/solverPanel.js  solver UI: live distance, plan, step / solve, method picker
+  js/solvers.js      solver engine (no DOM): one result type for every solver
+  js/solverPanel.js  solver list, results, step / solve
+  js/batch.js        batch testing logic: seeded position sampling, summaries
+  js/batchPanel.js   batch test dialog
   js/solver/
     coords.js        state <-> index in [0, 3,674,160): corner permutation x twist
     bfs.js           full breadth-first search + downhill solve
     bfs.worker.js    runs the BFS off the main thread at page load
     dqn.js           runs the exported DQN network (greedy policy)
+    search.js        DQN-guided search (never repeats a position, always finishes)
+    search.worker.js runs that search off the main thread
   models/            exported DQN weights (dqn.bin) and metadata (dqn.json)
   tests.html         model tests (run in the browser)
 src/cube2/
@@ -45,6 +50,8 @@ src/cube2/
   coords.py          twin of coords.js, vectorised encode / decode
   bfs.py             BFSSolver: distance table, solve, states at a given depth
   env.py             Cube2Env: Gymnasium-style RL environment
+  qnet.py            the trained network as plain numpy
+  agents/dqn_search.py  DQN-guided search
 tests/               pytest suite, incl. parity with the JS implementation
 ```
 
@@ -164,12 +171,31 @@ Every hyperparameter is a command-line flag, for example `--gamma 0.99 --gradien
 
 On the benchmark test set it solves 43% of positions (0.2% for random moves, 100% for BFS). Solved positions are optimal 80% of the time. It handles distances 1–5 almost perfectly, then drops: 44% at distance 6, 18% at 7, and under 7% at 8 or more. Most real positions are 8 or more moves from solved, so on a random scramble it solves only about 7%. The curriculum stalled at level 7 for the last 4M steps. Details are in `bench/results/dqn.json`, and the training curve is in `runs/dqn/progress.jsonl`.
 
+#### Approach 2: DQN + search (`cube2.agents.dqn_search`)
+
+The DQN alone can loop forever: it keeps picking the same moves. This variant uses the *same network* only to decide what to explore next, inside a best-first search that remembers every position it has seen:
+
+- Each position is generated once, so the search can never repeat itself.
+- There are only 3,674,160 positions and every one is reachable from every other, so the search is **complete**: given enough time it reaches the solved cube from anywhere. It is not a heuristic hope, and `tests/test_search.py` shows it still finishes with a useless or misleading network.
+- Priority = `0.5 * g - Q(s, a)`, where `g` is the path length so far and `Q(s, a)` is about `-(1 + moves left)`. This is weighted A* with the network as the distance estimate. Weight 0 is plain greedy best-first (solves everything but with ~22-move solutions). Weight 0.5 gives much shorter solutions for little extra search.
+
+It is a separate solver on purpose. The plain DQN is the honest result for "what did the network learn?", and the search is the result for "what can you build on top of it?".
+
+```bash
+uv run python -m cube2.agents.dqn_search bench      # benchmark (about 30 s), saved to bench/results/dqn-search.json
+uv run python -m cube2.agents.dqn_search solve "R U2 F' R F U' R2 F2 U R'"
+```
+
+On the benchmark set it solves 100% of positions at every distance. 58% of solutions are optimal, and on average they are 1.2 moves longer than optimal. It explores 128 positions on average and 2,125 at most. Python and JavaScript give identical moves and exploration counts. The network is a heuristic: a bad one makes the search slower, never wrong.
+
+**Trade-offs:** solutions are not guaranteed optimal. It takes time, which grows with how misleading the network is (about 0.3 ms per explored position in the browser). And it is no longer the network acting alone, so it says little about what the RL training achieved.
+
 #### In the browser
 
-Pick **DQN neural network** in the Solver dropdown. The network (1.9 MB, 144-512-512-256-9) runs in plain JavaScript, in [web/js/solver/dqn.js](web/js/solver/dqn.js). It can fail, and the panel says so. It then shows how close it got, using the exact BFS distances. After you train a new model, re-export it:
+The Solver panel lists BFS, DQN and DQN + search. Nothing runs until you press **Solve** or **Step**; **Run all solvers to compare** runs all three on the current position without moving the cube. The network (1.9 MB, 144-512-512-256-9) runs in plain JavaScript ([web/js/solver/dqn.js](web/js/solver/dqn.js)). The search runs in a worker ([web/js/solver/search.js](web/js/solver/search.js)), so it can be stopped without freezing the page. If the plain DQN gets stuck, Solve plays its attempt and then hands over to DQN + search from wherever the cube is, so one press always finishes (a repeat attempt would only loop again). The batch tester still reports the plain DQN's raw failures. **Test many scrambles…** opens a batch tester: pick the positions (random, spread over distances, or an exact distance), a seed and the solvers, and compare solve rate, optimality, time and positions explored. Any position can be loaded onto the cube. After you train a new model, re-export it:
 
 ```bash
 uv run --extra rl python -m cube2.agents.export_web runs/dqn/model.zip --name dqn
 ```
 
-The export stores reference Q-values. The browser checks them at load time, and `tests/test_web_model.py` checks them in Python. Greedy solves in JS and Python were identical on 409 test positions.
+The export stores reference Q-values, which the browser checks at load time, and `tests/test_web_model.py` checks in Python. It also stores Python's search results, which `web/tests.html` compares against the JS search. Greedy solves in JS and Python were identical on 409 test positions.

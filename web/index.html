@@ -50,6 +50,7 @@
       <div id="solver-position" class="solver-position">—</div>
       <div id="solver-list" role="radiogroup" aria-label="Solver"></div>
       <button id="solver-all" class="link" title="Run every solver on this position and compare, without moving the cube">Run all solvers to compare</button>
+      <button id="batch-open" class="link" title="Run several solvers on many scrambles and compare them">Test many scrambles…</button>
 
       <div class="detail-card">
         <div class="detail-head">
@@ -63,6 +64,7 @@
           <button id="solver-step" title="N">Step</button>
           <button id="solver-play" class="primary">Solve</button>
           <button id="solver-stop" hidden>Stop</button>
+          <button id="solver-fallback" class="primary" hidden></button>
         </div>
       </div>
 
@@ -97,6 +99,38 @@
       </dl>
     </section>
   </aside>
+
+  <dialog id="batch-dialog">
+    <header class="batch-head">
+      <h2>Batch test</h2>
+      <button id="batch-close" type="button">Close</button>
+    </header>
+    <p class="muted small">Run solvers on many positions and compare them. Positions come from a seeded generator, so the same settings give the same positions.</p>
+    <div class="batch-controls">
+      <label>Positions <input id="batch-count" type="number" min="1" max="1000" value="20"></label>
+      <label>Kind
+        <select id="batch-mode">
+          <option value="random">Random (like a real scramble)</option>
+          <option value="spread">Spread evenly over distances 1–11</option>
+          <option value="depth">All exactly N moves from solved</option>
+        </select>
+      </label>
+      <label id="batch-depth-label" hidden>N <input id="batch-depth" type="number" min="1" max="11" value="9"></label>
+      <label>Seed <input id="batch-seed" type="number" value="1"></label>
+      <label title="DQN + search gives up on a position after exploring this many positions">Search limit <input id="batch-budget" type="number" min="1" value="50000"></label>
+    </div>
+    <div class="batch-controls">
+      <span class="muted">Solvers:</span>
+      <span id="batch-solvers"></span>
+      <button id="batch-run" class="primary">Run batch</button>
+      <button id="batch-stop" hidden>Stop</button>
+      <progress id="batch-progress" hidden></progress>
+      <span id="batch-message" class="muted small"></span>
+    </div>
+    <div id="batch-summary"></div>
+    <div class="batch-head"><h3>Each position</h3><button id="batch-csv" class="link" hidden>Copy as CSV</button></div>
+    <div id="batch-rows" class="batch-scroll"></div>
+  </dialog>
 
   <script type="module" src="js/main.js"></script>
 </body>

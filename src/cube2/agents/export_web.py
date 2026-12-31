@@ -20,6 +20,8 @@ from stable_baselines3 import DQN
 from ..bench import make_test_set
 from ..bfs import BFSSolver
 from ..env import one_hot
+from ..qnet import QNet
+from .dqn_search import DEFAULT_WEIGHT, best_first_search
 
 WEB_MODELS = Path(__file__).resolve().parents[3] / "web" / "models"
 
@@ -49,6 +51,18 @@ def export(model_path: Path, name: str, out_dir: Path = WEB_MODELS) -> None:
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / f"{name}.bin").write_bytes(blob)
+    (out_dir / f"{name}.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n")
+
+    # Reference results of the guided search, so the browser can check its port against Python.
+    qnet = QNet.from_web(name, out_dir)
+    sample = make_test_set(solver, per_depth=3, seed=9)
+    ref = [best_first_search(qnet, s) for s in sample.states]
+    meta["search_check"] = {
+        "weight": DEFAULT_WEIGHT,
+        "states": sample.states.tolist(),
+        "moves": [r.moves for r in ref],
+        "expansions": [r.expansions for r in ref],
+    }
     (out_dir / f"{name}.json").write_text(json.dumps(meta, separators=(",", ":")) + "\n")
     print(f"Wrote {out_dir / (name + '.bin')} ({len(blob) / 1e6:.2f} MB), layers {sizes}")
 

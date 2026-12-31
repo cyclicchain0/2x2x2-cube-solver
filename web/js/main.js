@@ -5,6 +5,8 @@ import {
 import { CubeView, FACE_COLORS } from './view.js';
 import { attachInteraction } from './interaction.js';
 import { attachSolverPanel } from './solverPanel.js';
+import { attachBatchPanel } from './batchPanel.js';
+import { createEngine } from './solvers.js';
 
 const $ = sel => document.querySelector(sel);
 
@@ -36,16 +38,19 @@ function enqueue(name, { record = true, duration = speed, by = 'user' } = {}) {
 
 async function run() {
   running = true;
-  while (queue.length) {
-    const { name, duration } = queue.shift();
-    await view.animateMove(MOVES[name], duration);
-    state = applyMove(state, name);
-    view.setState(state);
+  try {
+    while (queue.length) {
+      const { name, duration } = queue.shift();
+      await view.animateMove(MOVES[name], duration);
+      state = applyMove(state, name);
+      view.setState(state);
+      updateUI();
+    }
+  } finally {
+    running = false;          // even if something throws, the cube must not stay "busy" forever
     updateUI();
+    for (const resolve of idleWaiters.splice(0)) resolve();
   }
-  running = false;
-  updateUI();
-  for (const resolve of idleWaiters.splice(0)) resolve();
 }
 
 /** Wait until every queued move has been animated. */
@@ -78,13 +83,17 @@ async function reset() {
   updateUI();
 }
 
-async function scramble() {
+/** Reset, then play `moves` quickly (without recording them) to put a position on the cube. */
+async function loadMoves(moves) {
   await reset();
-  const moves = randomScramble(Number($('#scramble-len').value));
   scrambleText = moves.join(' ');
   for (const m of moves) enqueue(m, { record: false, duration: Math.min(speed, 90) });
   await idle();
   updateUI();
+}
+
+function scramble() {
+  return loadMoves(randomScramble(Number($('#scramble-len').value)));
 }
 
 function applyAlgorithm(text) {
@@ -143,7 +152,10 @@ function updateUI() {
   $('#scramble-text').textContent = scrambleText || '—';
   $('#undo').disabled = !history.length;
   $('#redo').disabled = !redoStack.length;
-  for (const fn of listeners) fn();
+  // A bug in a panel must never wedge the cube, so listeners can't throw into the move loop.
+  for (const fn of listeners) {
+    try { fn(); } catch (e) { console.error(e); }
+  }
 }
 
 buildMoveButtons();
@@ -153,14 +165,20 @@ updateUI();
 
 attachInteraction(view, name => enqueue(name));
 
-const solver = attachSolverPanel({
+const engine = createEngine();
+engine.start();
+
+const cubeApi = {
   getState: () => state,
   isBusy: () => running,
   enqueue: name => enqueue(name, { by: 'solver' }),
   getEpoch: () => epoch,
   idle,
   onChange: fn => listeners.push(fn),
-});
+};
+
+const solver = attachSolverPanel(cubeApi, engine);
+const batch = attachBatchPanel({ ...cubeApi, loadMoves }, engine);
 
 $('#scramble').addEventListener('click', scramble);
 $('#reset').addEventListener('click', reset);
@@ -197,4 +215,6 @@ window.cube = {
   scramble, reset, undo, redo, idle,
   view,
   solver,
+  batch,
+  engine,
 };
